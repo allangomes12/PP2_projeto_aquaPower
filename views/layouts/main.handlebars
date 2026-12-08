@@ -18,6 +18,8 @@
     <!-- CSS do H2/H3 -->
     <link rel="stylesheet" href="/css/home.css">
 
+    <link rel="stylesheet" href="/css/auth.css">
+
     <!-- CSS do H4 -->
     <link rel="stylesheet" href="/css/style.css">
 
@@ -25,6 +27,7 @@
 
 <body>
 
+    {{#unless noNav}}
     <a href="#conteudo" class="pular-conteudo">Pular para o conteúdo principal</a>
 
     <header class="header">
@@ -56,10 +59,15 @@
             <nav class="menu" aria-label="Navegação principal">
 
                 <a href="/" class="menu-item{{#if (eq pagina "inicio")}} ativo{{/if}}" {{#if (eq pagina "inicio")}}aria-current="page"{{/if}}>
-
                     <i class="fa-solid fa-house" aria-hidden="true"></i>
-
                     <span>Início</span>
+                </a>
+
+                <a href="/consumos" class="menu-item{{#if (eq pagina "consumos")}} ativo{{/if}}" {{#if (eq pagina "consumos")}}aria-current="page"{{/if}}>
+
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                    <span>Consumo</span>
 
                 </a>
 
@@ -71,21 +79,25 @@
 
                 </a>
 
-                <a href="/consumos" class="menu-item{{#if (eq pagina "consumos")}} ativo{{/if}}" {{#if (eq pagina "consumos")}}aria-current="page"{{/if}}>
-
-                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
-
-                    <span>Consumos</span>
-
-                </a>
-
-                <a href="#" class="menu-item">
+                <a href="/sobre" class="menu-item{{#if (eq pagina "sobre")}} ativo{{/if}}" {{#if (eq pagina "sobre")}}aria-current="page"{{/if}}>
 
                     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
 
                     <span>Sobre</span>
 
                 </a>
+
+                <a href="/conta" class="menu-item{{#if (eq pagina "conta")}} ativo{{/if}}" {{#if (eq pagina "conta")}}aria-current="page"{{/if}}>
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    <span>{{#if visitante}}Visitante{{else}}Conta{{/if}}</span>
+                </a>
+
+                <form action="/sair" method="POST" class="menu-sair">
+                    <button type="submit" class="menu-item" aria-label="Sair da conta" title="Sair">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                        <span>Sair</span>
+                    </button>
+                </form>
 
             </nav>
 
@@ -98,6 +110,9 @@
         {{{body}}}
 
     </main>
+    {{else}}
+        {{{body}}}
+    {{/unless}}
 
 </body>
 

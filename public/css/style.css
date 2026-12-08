@@ -5,7 +5,11 @@
 }
 
 body{
-    background:#090b10;
+    background:
+        radial-gradient(ellipse at 14% 12%, rgba(22,136,247,.08), transparent 34%),
+        radial-gradient(ellipse at 86% 78%, rgba(255,196,0,.035), transparent 30%),
+        #090b10;
+    background-attachment:fixed;
     color:white;
     font-family:Arial, Helvetica, sans-serif;
 }
@@ -99,6 +103,14 @@ button:hover{
 
 .restaurar:hover{
     background:#1b5e20;
+}
+
+.excluir{
+    background:#b4232f;
+}
+
+.excluir:hover{
+    background:#8f1d27;
 }
 
 /* ABAS (sub-menu de equipamentos) */
@@ -209,6 +221,10 @@ display:flex;
 justify-content:center;
 align-items:center;
 gap:10px;
+}
+
+.acoes form{
+    margin:0;
 }
 
 .editar{

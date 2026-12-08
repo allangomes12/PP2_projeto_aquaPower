@@ -4,7 +4,7 @@
 
 <section class="titulo">
     <h1>Equipamentos</h1>
-    <p>Consulte, cadastre, edite e oculte equipamentos.</p>
+    <p>Consulte, cadastre, edite, oculte ou exclua equipamentos.</p>
 </section>
 
 <section class="cadastro" aria-labelledby="titulo-form">
@@ -73,7 +73,7 @@
 <table>
 
 <caption id="legenda-tabela" class="sr-only">
-    Lista de equipamentos cadastrados, com categoria, consumo mensal de energia e água, e ações de editar e ocultar.
+    Lista de equipamentos cadastrados, com categoria, consumo mensal de energia e água, e ações para editar, ocultar ou excluir.
 </caption>
 
 <thead>
@@ -106,6 +106,12 @@
             <form action="/ocultar/{{id}}" method="POST">
                 <button type="submit" class="ocultar" aria-label="Ocultar {{nome}}">
                     Ocultar
+                </button>
+            </form>
+
+            <form action="/eletrodomesticos/excluir/{{id}}" method="POST" onsubmit="return confirm('Deseja excluir este equipamento permanentemente?');">
+                <button type="submit" class="excluir" aria-label="Excluir {{nome}} permanentemente">
+                    Excluir
                 </button>
             </form>
 

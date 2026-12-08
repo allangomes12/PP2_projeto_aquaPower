@@ -4,7 +4,7 @@
 
 <section class="titulo">
     <h1>Equipamentos Ocultos</h1>
-    <p>Restaure equipamentos ocultados para que voltem à lista principal.</p>
+    <p>Restaure equipamentos ocultados ou exclua os que não serão mais utilizados.</p>
 </section>
 
 <div class="tabela-container" role="region" aria-labelledby="legenda-tabela" tabindex="0">
@@ -12,7 +12,7 @@
 <table>
 
 <caption id="legenda-tabela" class="sr-only">
-    Lista de equipamentos ocultos, com categoria, consumo mensal de energia e água, e a ação de restaurar.
+    Lista de equipamentos ocultos, com categoria, consumo mensal de energia e água, e ações para restaurar ou excluir.
 </caption>
 
 <thead>
@@ -21,7 +21,7 @@
     <th scope="col">Categoria</th>
     <th scope="col">Energia</th>
     <th scope="col">Água</th>
-    <th scope="col">Ação</th>
+    <th scope="col">Ações</th>
 </tr>
 </thead>
 
@@ -35,11 +35,15 @@
     <td>{{consumoEnergia}} kWh/mês</td>
     <td>{{consumoAgua}} L/mês</td>
     <td>
-        <form action="/restaurar/{{id}}" method="POST">
-            <button type="submit" class="restaurar" aria-label="Restaurar {{nome}}">
-                Restaurar
-            </button>
-        </form>
+        <div class="acoes">
+            <form action="/restaurar/{{id}}" method="POST">
+                <button type="submit" class="restaurar" aria-label="Restaurar {{nome}}">Restaurar</button>
+            </form>
+            <form action="/eletrodomesticos/excluir/{{id}}" method="POST" onsubmit="return confirm('Deseja excluir este equipamento permanentemente?');">
+                <input type="hidden" name="origem" value="ocultos">
+                <button type="submit" class="excluir" aria-label="Excluir {{nome}} permanentemente">Excluir</button>
+            </form>
+        </div>
     </td>
 </tr>
 

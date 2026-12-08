@@ -11,7 +11,13 @@ const Usuario = sequelize.define("Usuario", {
 
     email:{
         type:DataTypes.STRING,
-        allowNull:false
+        allowNull:false,
+        unique:true
+    },
+
+    passwordHash:{
+        type:DataTypes.STRING(255),
+        allowNull:true
     }
 
 });

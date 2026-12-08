@@ -1,0 +1,37 @@
+<main class="acesso-pagina">
+    <section class="acesso-painel" aria-labelledby="titulo-acesso">
+        <a href="/acesso" class="marca-acesso" aria-label="AquaPower">
+            <span class="marca-icone"><i class="fa-solid fa-droplet" aria-hidden="true"></i><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+            <span><b>Aqua</b><strong>Power</strong></span>
+        </a>
+
+        <div class="acesso-intro">
+            <span class="sobrelinha">SEU ESPAÇO DE ORGANIZAÇÃO</span>
+            <h1 id="titulo-acesso">Vamos começar</h1>
+            <p>Informe email e senha para acessar. No primeiro acesso, seu perfil será criado automaticamente.</p>
+        </div>
+
+        {{#if erro}}<p class="acesso-erro" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{erro}}</p>{{/if}}
+
+        <form class="form-acesso" action="/entrar" method="POST">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com">
+            <label for="senha">Senha <small>(10 caracteres no primeiro acesso)</small></label>
+            <input id="senha" name="senha" type="password" autocomplete="current-password" required minlength="10" maxlength="200" placeholder="Sua senha">
+            <button class="botao-acesso" type="submit">Continuar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+
+        <div class="separador-acesso"><span>ou</span></div>
+        <form action="/visitante" method="POST"><button class="botao-visitante" type="submit"><i class="fa-regular fa-eye" aria-hidden="true"></i> Entrar como visitante</button></form>
+        <p class="privacidade-acesso"><i class="fa-solid fa-lock" aria-hidden="true"></i> Autenticação confere email e senha para reconhecer sua conta.</p>
+    </section>
+
+    <aside class="acesso-visual" aria-label="Organize seus consumos de água e energia">
+        <div class="visual-brilho brilho-um"></div><div class="visual-brilho brilho-dois"></div>
+        <div class="visual-orbita visual-orbita-um"></div><div class="visual-orbita visual-orbita-dois"></div>
+        <div class="visual-nucleo"><i class="fa-solid fa-droplet" aria-hidden="true"></i><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+        <div class="visual-cartao cartao-agua"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span>Água</span><strong>Mais consciência</strong></div>
+        <div class="visual-cartao cartao-energia"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Energia</span><strong>Mais organização</strong></div>
+        <div class="visual-mensagem"><span class="sobrelinha">AQUAPOWER</span><h2>Pequenas escolhas.<br>Mais controle no dia a dia.</h2><p>Registre, acompanhe e entenda seus consumos com praticidade.</p></div>
+    </aside>
+</main>
