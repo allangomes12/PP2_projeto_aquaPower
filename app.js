@@ -19,20 +19,12 @@ const sessoes = new Map()
 const DURACAO_SESSAO = 7 * 24 * 60 * 60 * 1000
 const COOKIE_SESSAO = "aqua_sid"
 
-
-// ==========================================
-// EXPRESS
-// ==========================================
-
+// Express
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(express.static(path.join(__dirname, "public")))
 
-
-// ==========================================
-// HANDLEBARS
-// ==========================================
-
+// Handlebars
 app.engine("handlebars", exphbs.engine({
 
     defaultLayout: "main",
@@ -52,6 +44,11 @@ app.engine("handlebars", exphbs.engine({
             const partes = data.split("-")
 
             return `${partes[2]}/${partes[1]}/${partes[0]}`
+
+        },
+
+        json: function (valor) {
+            return JSON.stringify(valor)
         }
 
     }
@@ -67,21 +64,16 @@ function lerCookie(req, nome) {
     try { return decodeURIComponent(item.slice(nome.length + 1)) } catch { return null }
 }
 
-function gravarCookie(res, req, valor) {
+function atualizarCookie(res, req, valor, duracao) {
     const secure = req.secure || process.env.NODE_ENV === "production" ? "; Secure" : ""
-    res.setHeader("Set-Cookie", `${COOKIE_SESSAO}=${encodeURIComponent(valor)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${DURACAO_SESSAO / 1000}${secure}`)
-}
-
-function limparCookie(res, req) {
-    const secure = req.secure || process.env.NODE_ENV === "production" ? "; Secure" : ""
-    res.setHeader("Set-Cookie", `${COOKIE_SESSAO}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure}`)
+    res.setHeader("Set-Cookie", `${COOKIE_SESSAO}=${encodeURIComponent(valor)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${duracao}${secure}`)
 }
 
 function criarSessao(req, res, sessao) {
     if (req.sessaoId) sessoes.delete(req.sessaoId)
     const id = crypto.randomBytes(32).toString("base64url")
     sessoes.set(id, { ...sessao, expiraEm: Date.now() + DURACAO_SESSAO })
-    gravarCookie(res, req, id)
+    atualizarCookie(res, req, id, DURACAO_SESSAO / 1000)
 }
 
 app.use((req, res, next) => {
@@ -96,7 +88,7 @@ app.use((req, res, next) => {
         if (id) sessoes.delete(id)
         res.locals.usuarioLogado = null
         res.locals.visitante = false
-        if (id) limparCookie(res, req)
+        if (id) atualizarCookie(res, req, "", 0)
     }
 
     const rotasPublicas = ["/acesso", "/entrar", "/visitante", "/sair"]
@@ -131,11 +123,7 @@ function mostrarAcesso(res, erro = null, status = 400) {
     })
 }
 
-
-// ==========================================
-// VALIDAÇÕES
-// ==========================================
-
+// Validações
 const TIPOS_CONSUMO = ["Água", "Energia"]
 
 const MENSAGENS_VALIDAS = ["cadastrado", "editado", "excluido"]
@@ -181,12 +169,23 @@ function equipamentoValido(corpo) {
 
 }
 
+function dadosEquipamento(corpo) {
+    return {
+        nome: corpo.nome.trim(),
+        categoria: corpo.categoria,
+        consumoEnergia: corpo.consumoEnergia,
+        consumoAgua: corpo.consumoAgua
+    }
+}
 
+function buscarEquipamentos(visivel) {
+    return Eletrodomestico.findAll({
+        where: { visivel },
+        order: [["categoria", "ASC"], ["nome", "ASC"]]
+    })
+}
 
-// ==========================================
-// AUTENTICAÇÃO E CONTA
-// ==========================================
-
+// Autenticação E Conta
 app.get("/acesso", (req, res) => {
     if (req.sessao?.tipo === "usuario") return res.redirect("/")
     mostrarAcesso(res, req.query.erro === "credenciais" ? "Email ou senha incorretos." : null)
@@ -228,7 +227,7 @@ app.post("/visitante", (req, res) => {
 
 app.post("/sair", (req, res) => {
     if (req.sessaoId) sessoes.delete(req.sessaoId)
-    limparCookie(res, req)
+    atualizarCookie(res, req, "", 0)
     res.redirect("/acesso")
 })
 
@@ -239,7 +238,7 @@ app.get("/conta", async (req, res) => {
     const usuario = await Usuario.findByPk(req.sessao.usuarioId)
     if (!usuario) {
         sessoes.delete(req.sessaoId)
-        limparCookie(res, req)
+        atualizarCookie(res, req, "", 0)
         return res.redirect("/acesso")
     }
     res.render("conta", { title: "Minha conta", pagina: "conta", conta: usuario.get({ plain: true }), atualizada: req.query.atualizada === "1" })
@@ -283,12 +282,11 @@ app.post("/conta/excluir", async (req, res) => {
     for (const [idSessao, sessao] of sessoes.entries()) {
         if (sessao.tipo === "usuario" && sessao.usuarioId === usuario.id) sessoes.delete(idSessao)
     }
-    limparCookie(res, req)
+    atualizarCookie(res, req, "", 0)
     res.redirect("/acesso")
 })
 
-// HOME
-// ==========================================
+// Início
 
 app.get("/", (req, res) => {
 
@@ -299,11 +297,7 @@ app.get("/", (req, res) => {
 
 })
 
-
-// ==========================================
-// Página de consumo
-// ==========================================
-
+// Página De Consumo
 app.get("/consumos", async (req, res) => {
 
     try {
@@ -314,10 +308,32 @@ app.get("/consumos", async (req, res) => {
 
         let totalAgua = 0
         let totalEnergia = 0
+        const totaisPorData = new Map()
         consumos.forEach(consumo => {
             if (consumo.tipo === "Água") totalAgua += Number(consumo.valor)
             if (consumo.tipo === "Energia") totalEnergia += Number(consumo.valor)
+
+            if (!totaisPorData.has(consumo.data)) {
+                totaisPorData.set(consumo.data, { agua: 0, energia: 0, temAgua: false, temEnergia: false })
+            }
+            const ponto = totaisPorData.get(consumo.data)
+            if (consumo.tipo === "Água") {
+                ponto.agua += Number(consumo.valor)
+                ponto.temAgua = true
+            } else if (consumo.tipo === "Energia") {
+                ponto.energia += Number(consumo.valor)
+                ponto.temEnergia = true
+            }
         })
+
+        const datas = [...totaisPorData.keys()].sort()
+        const serieDiaria = datas.map(data => ({ data, ...totaisPorData.get(data) }))
+        const rotulosGrafico = datas.map(data => {
+            const [ano, mes, dia] = data.split("-")
+            return `${dia}/${mes}/${ano}`
+        })
+        const serieAgua = serieDiaria.map(ponto => ponto.temAgua ? Number(ponto.agua.toFixed(2)) : null)
+        const serieEnergia = serieDiaria.map(ponto => ponto.temEnergia ? Number(ponto.energia.toFixed(2)) : null)
 
         res.render("consumos", {
             title: "Consumo",
@@ -325,6 +341,10 @@ app.get("/consumos", async (req, res) => {
             consumos,
             totalAgua,
             totalEnergia,
+            rotulosGrafico,
+            serieAgua,
+            serieEnergia,
+            serieDiaria,
             mensagem: MENSAGENS_VALIDAS.includes(req.query.mensagem) ? req.query.mensagem : null
         })
     } catch (erro) {
@@ -341,11 +361,7 @@ app.get("/sobre", (req, res) => {
     })
 })
 
-
-// ==========================================
-// FORMULÁRIO DE CADASTRO DE CONSUMO
-// ==========================================
-
+// Formulário De Cadastro De Consumo
 app.get("/consumos/cadastrar", (req, res) => {
 
     res.render("consumo/cadastrar", {
@@ -355,11 +371,7 @@ app.get("/consumos/cadastrar", (req, res) => {
 
 })
 
-
-// ==========================================
-// CADASTRAR CONSUMO
-// ==========================================
-
+// Cadastrar Consumo
 app.post("/consumos/add", async (req, res) => {
 
     try {
@@ -394,11 +406,7 @@ app.post("/consumos/add", async (req, res) => {
 
 })
 
-
-// ==========================================
-// FORMULÁRIO DE EDIÇÃO DE CONSUMO
-// ==========================================
-
+// Formulário De Edição De Consumo
 app.get("/consumos/editar/:id", async (req, res) => {
 
     try {
@@ -431,11 +439,7 @@ app.get("/consumos/editar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// EDITAR CONSUMO
-// ==========================================
-
+// Editar Consumo
 app.post("/consumos/editar/:id", async (req, res) => {
 
     try {
@@ -478,11 +482,7 @@ app.post("/consumos/editar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// EXCLUIR CONSUMO
-// ==========================================
-
+// Excluir Consumo
 app.post("/consumos/excluir/:id", async (req, res) => {
 
     try {
@@ -511,11 +511,7 @@ app.post("/consumos/excluir/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// ELETRODOMÉSTICOS
-// ==========================================
-
+// Eletrodomésticos
 const equipamentosIniciais = [
 
     {
@@ -590,27 +586,12 @@ const equipamentosIniciais = [
 
 ]
 
-
-// ==========================================
-// LISTAR ELETRODOMÉSTICOS
-// ==========================================
-
+// Listar Eletrodomésticos
 app.get("/eletrodomesticos", async (req, res) => {
 
     try {
 
-        const equipamentos = await Eletrodomestico.findAll({
-
-            where: {
-                visivel: true
-            },
-
-            order: [
-                ["categoria", "ASC"],
-                ["nome", "ASC"]
-            ]
-
-        })
+        const equipamentos = await buscarEquipamentos(true)
 
         res.render("eletrodomesticos", {
 
@@ -634,11 +615,7 @@ app.get("/eletrodomesticos", async (req, res) => {
 
 })
 
-
-// ==========================================
-// CADASTRAR ELETRODOMÉSTICO
-// ==========================================
-
+// Cadastrar Eletrodoméstico
 app.post("/eletrodomesticos", async (req, res) => {
 
     try {
@@ -649,19 +626,7 @@ app.post("/eletrodomesticos", async (req, res) => {
 
         }
 
-        await Eletrodomestico.create({
-
-            nome: req.body.nome.trim(),
-
-            categoria: req.body.categoria,
-
-            consumoEnergia: req.body.consumoEnergia,
-
-            consumoAgua: req.body.consumoAgua,
-
-            visivel: true
-
-        })
+        await Eletrodomestico.create({ ...dadosEquipamento(req.body), visivel: true })
 
         res.redirect("/eletrodomesticos")
 
@@ -675,27 +640,12 @@ app.post("/eletrodomesticos", async (req, res) => {
 
 })
 
-
-// ==========================================
-// ABRIR EDIÇÃO
-// ==========================================
-
+// Abrir Edição
 app.get("/eletrodomesticos/editar/:id", async (req, res) => {
 
     try {
 
-        const equipamentos = await Eletrodomestico.findAll({
-
-            where: {
-                visivel: true
-            },
-
-            order: [
-                ["categoria", "ASC"],
-                ["nome", "ASC"]
-            ]
-
-        })
+        const equipamentos = await buscarEquipamentos(true)
 
         const equipamentoEditar = await Eletrodomestico.findByPk(
             req.params.id
@@ -729,11 +679,7 @@ app.get("/eletrodomesticos/editar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// ATUALIZAR ELETRODOMÉSTICO
-// ==========================================
-
+// Atualizar Eletrodoméstico
 app.post("/eletrodomesticos/editar/:id", async (req, res) => {
 
     try {
@@ -744,17 +690,7 @@ app.post("/eletrodomesticos/editar/:id", async (req, res) => {
 
         }
 
-        await Eletrodomestico.update({
-
-            nome: req.body.nome.trim(),
-
-            categoria: req.body.categoria,
-
-            consumoEnergia: req.body.consumoEnergia,
-
-            consumoAgua: req.body.consumoAgua
-
-        }, {
+        await Eletrodomestico.update(dadosEquipamento(req.body), {
 
             where: {
                 id: req.params.id
@@ -774,11 +710,7 @@ app.post("/eletrodomesticos/editar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// EXCLUIR ELETRODOMÉSTICO
-// ==========================================
-
+// Excluir Eletrodoméstico
 app.post("/eletrodomesticos/excluir/:id", async (req, res) => {
 
     try {
@@ -794,11 +726,7 @@ app.post("/eletrodomesticos/excluir/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// OCULTAR ELETRODOMÉSTICO
-// ==========================================
-
+// Ocultar Eletrodoméstico
 app.post("/ocultar/:id", async (req, res) => {
 
     try {
@@ -827,27 +755,12 @@ app.post("/ocultar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// EQUIPAMENTOS OCULTOS
-// ==========================================
-
+// Equipamentos Ocultos
 app.get("/equipamentos-ocultos", async (req, res) => {
 
     try {
 
-        const equipamentos = await Eletrodomestico.findAll({
-
-            where: {
-                visivel: false
-            },
-
-            order: [
-                ["categoria", "ASC"],
-                ["nome", "ASC"]
-            ]
-
-        })
+        const equipamentos = await buscarEquipamentos(false)
 
         res.render("ocultos", {
 
@@ -869,11 +782,7 @@ app.get("/equipamentos-ocultos", async (req, res) => {
 
 })
 
-
-// ==========================================
-// RESTAURAR ELETRODOMÉSTICO
-// ==========================================
-
+// Restaurar Eletrodoméstico
 app.post("/restaurar/:id", async (req, res) => {
 
     try {
@@ -902,22 +811,14 @@ app.post("/restaurar/:id", async (req, res) => {
 
 })
 
-
-// ==========================================
-// /equipamentos (antiga página por usuário)
-// ==========================================
-
+// /Equipamentos (Antiga Página Por Usuário)
 app.get("/equipamentos", (req, res) => {
 
     res.redirect("/eletrodomesticos")
 
 })
 
-
-// ==========================================
-// INICIAR BANCO E SERVIDOR
-// ==========================================
-
+// Iniciar Banco E Servidor
 async function iniciar() {
 
     try {

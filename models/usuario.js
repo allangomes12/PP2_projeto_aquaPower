@@ -1,7 +1,6 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/bd");
 
-
 const Usuario = sequelize.define("Usuario", {
 
     nome:{
@@ -21,6 +20,5 @@ const Usuario = sequelize.define("Usuario", {
     }
 
 });
-
 
 module.exports = Usuario;

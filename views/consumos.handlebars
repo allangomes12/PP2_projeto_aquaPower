@@ -18,65 +18,53 @@
 
     {{/if}}
 
-
     <section class="secao-consumo" aria-labelledby="titulo-secao-consumo">
     <div class="titulo-secao">
         <span class="sobrelinha">ACOMPANHAMENTO</span>
         <h2 id="titulo-secao-consumo">Seu consumo, em um só lugar</h2>
-        <p>Consulte os totais e mantenha seus registros em dia.</p>
     </div>
 
     <div class="dashboard">
-
-
-        <!-- ========================= -->
-        <!-- GRÁFICO -->
-        <!-- ========================= -->
-
-        <section class="card card-grafico" aria-labelledby="titulo-grafico">
+        <section class="card card-grafico" aria-labelledby="titulo-grafico" aria-describedby="dica-grafico">
 
             <div class="card-titulo">
 
                 <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
 
-                <h2 id="titulo-grafico">Consumo por Categoria</h2>
+                <h2 id="titulo-grafico">Evolução do Consumo</h2>
 
             </div>
 
             <div class="grafico-area">
 
+                <p id="dica-grafico" class="sr-only">Use a legenda de Água e Energia para alternar entre as linhas do gráfico. A tabela abaixo também apresenta os valores por data.</p>
+
                 <!-- O gráfico é visual; leitores de tela usam a tabela abaixo -->
                 <canvas id="graficoConsumo" aria-hidden="true"></canvas>
 
                 <table class="sr-only">
-                    <caption>Total de consumo por categoria, em reais</caption>
+                    <caption>Valores de consumo registrados por dia, em reais</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Categoria</th>
-                            <th scope="col">Total</th>
+                            <th scope="col">Data</th>
+                            <th scope="col">Água</th>
+                            <th scope="col">Energia</th>
                         </tr>
                     </thead>
                     <tbody>
+                        {{#each serieDiaria}}
                         <tr>
-                            <th scope="row">Água</th>
-                            <td>R$ {{totalAgua}}</td>
+                            <th scope="row">{{formatDate data}}</th>
+                            <td>{{#if temAgua}}R$ {{agua}}{{else}}Sem registro{{/if}}</td>
+                            <td>{{#if temEnergia}}R$ {{energia}}{{else}}Sem registro{{/if}}</td>
                         </tr>
-                        <tr>
-                            <th scope="row">Energia</th>
-                            <td>R$ {{totalEnergia}}</td>
-                        </tr>
+                        {{/each}}
                     </tbody>
                 </table>
 
             </div>
 
         </section>
-
-
-        <!-- ========================= -->
-        <!-- CONSUMOS RECENTES -->
-        <!-- ========================= -->
-
         <section class="card card-consumos" aria-labelledby="titulo-consumos">
 
             <div class="card-titulo">
@@ -87,8 +75,7 @@
 
             </div>
 
-
-            <div class="lista-consumos">
+            <div class="lista-consumos" role="region" aria-label="Lista de consumos recentes" tabindex="0">
 
                 {{#if consumos.length}}
 
@@ -97,9 +84,6 @@
                     {{#each consumos}}
 
                     <li class="consumo-item">
-
-                        <!-- ÍCONE -->
-
                         <div class="consumo-icone {{#if (eq tipo "Água")}}icone-agua{{else}}icone-energia{{/if}}" aria-hidden="true">
 
                             {{#if (eq tipo "Água")}}
@@ -109,9 +93,6 @@
                             {{/if}}
 
                         </div>
-
-                        <!-- INFORMAÇÕES -->
-
                         <div class="consumo-info">
 
                             <strong>{{tipo}}</strong>
@@ -119,17 +100,11 @@
                             <span>{{formatDate data}}</span>
 
                         </div>
-
-                        <!-- VALOR -->
-
                         <strong class="consumo-valor">
 
                             R$ {{valor}}
 
                         </strong>
-
-                        <!-- AÇÕES -->
-
                         <div class="consumo-acoes">
 
                             <a href="/consumos/editar/{{id}}" class="acao-editar"
@@ -176,12 +151,6 @@
         </section>
 
     </div>
-
-
-    <!-- ============================= -->
-    <!-- BOTÃO NOVO CONSUMO -->
-    <!-- ============================= -->
-
     <div class="area-botao-consumo">
 
         <a href="/consumos/cadastrar" class="btn-novo-consumo">
@@ -194,138 +163,128 @@
 
     </div>
     </section>
+
+    <section class="dicas" aria-labelledby="titulo-dicas">
+        <div class="dicas-titulo">
+            <span class="sobrelinha">ECONOMIA NO DIA A DIA</span>
+            <h2 id="titulo-dicas">Dicas para economizar</h2>
+            <p>Ideias simples para reduzir o desperdício de água e energia no dia a dia.</p>
+        </div>
+        <div class="dicas-grid">
+            <article class="dica dica-agua">
+                <div class="dica-icone"><i class="fa-solid fa-faucet-drip" aria-hidden="true"></i><span class="dica-tipo">Água</span></div><h3>Feche a torneira</h3>
+                <p>Enquanto escova os dentes ou ensaboa as mãos, deixe a água fechada.</p>
+            </article>
+            <article class="dica dica-agua">
+                <div class="dica-icone"><i class="fa-solid fa-shower" aria-hidden="true"></i><span class="dica-tipo">Água</span></div><h3>Encurte o banho</h3>
+                <p>Reduzir alguns minutos e fechar o chuveiro ao se ensaboar ajuda a evitar desperdício.</p>
+            </article>
+            <article class="dica dica-agua">
+                <div class="dica-icone"><i class="fa-solid fa-wrench" aria-hidden="true"></i><span class="dica-tipo">Água</span></div><h3>Fique de olho em vazamentos</h3>
+                <p>Uma torneira pingando ou descarga com vazamento pode desperdiçar água continuamente.</p>
+            </article>
+            <article class="dica dica-agua">
+                <div class="dica-icone"><i class="fa-solid fa-shirt" aria-hidden="true"></i><span class="dica-tipo">Água</span></div><h3>Espere juntar roupas</h3>
+                <p>Use a máquina com uma carga adequada e escolha o ciclo conforme as peças.</p>
+            </article>
+            <article class="dica dica-energia">
+                <div class="dica-icone"><i class="fa-solid fa-sun" aria-hidden="true"></i><span class="dica-tipo">Energia</span></div><h3>Aproveite a luz natural</h3>
+                <p>Abra cortinas e persianas durante o dia antes de acender as luzes.</p>
+            </article>
+            <article class="dica dica-energia">
+                <div class="dica-icone"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i><span class="dica-tipo">Energia</span></div><h3>Apague ao sair</h3>
+                <p>Desligue as luzes de cômodos vazios e use apenas a iluminação necessária.</p>
+            </article>
+            <article class="dica dica-energia">
+                <div class="dica-icone"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span class="dica-tipo">Energia</span></div><h3>Prefira lâmpadas LED</h3>
+                <p>Ao trocar uma lâmpada, considere uma LED compatível com o ambiente e o soquete.</p>
+            </article>
+            <article class="dica dica-energia">
+                <div class="dica-icone"><i class="fa-solid fa-temperature-three-quarters" aria-hidden="true"></i><span class="dica-tipo">Energia</span></div><h3>Cuide da geladeira</h3>
+                <p>Evite abrir a porta sem necessidade e confira se ela fecha bem.</p>
+            </article>
+        </div>
+    </section>
 </div>
-
-<!-- CHART.JS -->
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 
-    const ctx = document.getElementById("graficoConsumo");
-
+    const canvasConsumo = document.getElementById("graficoConsumo");
     const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (ctx && typeof Chart !== "undefined") {
-
-        new Chart(ctx, {
-
-            type: "bar",
-
+    if (canvasConsumo && typeof Chart !== "undefined") {
+        new Chart(canvasConsumo, {
+            type: "line",
             data: {
-
-                labels: ["Água", "Energia"],
-
-                datasets: [{
-
-                    data: [
-                        {{ totalAgua }},
-                        {{ totalEnergia }}
-                    ],
-
-                    backgroundColor: ["#1688f7", "#ffbf00"],
-
-                    borderColor: ["#1688f7", "#ffbf00"],
-
-                    borderWidth: 0,
-
-                    barThickness: 105
-
-                }]
-
+                labels: {{{json rotulosGrafico}}},
+                datasets: [
+                    {
+                        label: "Água",
+                        data: {{{json serieAgua}}},
+                        borderColor: "#1688f7",
+                        backgroundColor: "rgba(22, 136, 247, 0.14)",
+                        pointBackgroundColor: "#1688f7",
+                        pointBorderColor: "#d7ecff",
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        borderWidth: 3,
+                        tension: 0.28,
+                        spanGaps: true
+                    },
+                    {
+                        label: "Energia",
+                        data: {{{json serieEnergia}}},
+                        borderColor: "#ffbf00",
+                        backgroundColor: "rgba(255, 191, 0, 0.12)",
+                        pointBackgroundColor: "#ffbf00",
+                        pointBorderColor: "#fff2bf",
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        borderWidth: 3,
+                        tension: 0.28,
+                        spanGaps: true
+                    }
+                ]
             },
-
             options: {
-
                 responsive: true,
-
                 maintainAspectRatio: false,
-
-                animation: reduzirMovimento ? false : undefined,
-
-                layout: {
-                    padding: { top: 30, right: 15, left: 10, bottom: 5 }
-                },
-
+                animation: reduzirMovimento ? false : { duration: 1100, easing: "easeOutQuart" },
+                interaction: { mode: "index", intersect: false },
                 plugins: {
-
-                    legend: { display: false },
-
+                    legend: {
+                        display: true,
+                        labels: { color: "#d1d5db", usePointStyle: true, padding: 18 },
+                        onClick: (evento, item, legenda) => {
+                            const grafico = legenda.chart;
+                            grafico.data.datasets.forEach((serie, indice) => {
+                                grafico.setDatasetVisibility(indice, indice === item.datasetIndex);
+                            });
+                            grafico.update();
+                        }
+                    },
                     tooltip: {
                         callbacks: {
-                            label: function (context) {
-                                return "R$" + context.raw;
-                            }
+                            label: context => context.raw === null ? null : `${context.dataset.label}: R$ ${Number(context.raw).toFixed(2)}`
                         }
                     }
-
                 },
-
                 scales: {
-
                     x: {
                         grid: { display: false },
-                        ticks: { color: "#d1d5db", font: { size: 14 } }
+                        ticks: { color: "#d1d5db", maxRotation: 0, autoSkip: true, maxTicksLimit: 7 },
+                        title: { display: true, text: "Data", color: "#cbd5e1", font: { size: 13 } }
                     },
-
                     y: {
                         beginAtZero: true,
                         grid: { color: "rgba(148, 163, 184, 0.12)" },
-                        ticks: { color: "#cbd5e1", stepSize: 20 },
-                        title: {
-                            display: true,
-                            text: "Valor (R$)",
-                            color: "#cbd5e1",
-                            font: { size: 14 }
-                        }
+                        ticks: { color: "#cbd5e1" },
+                        title: { display: true, text: "Valor (R$)", color: "#cbd5e1", font: { size: 13 } }
                     }
-
                 }
-
-            },
-
-            plugins: [
-
-                {
-
-                    id: "valoresEmCima",
-
-                    afterDatasetsDraw(chart) {
-
-                        const { ctx } = chart;
-
-                        ctx.save();
-
-                        chart.data.datasets.forEach((dataset, datasetIndex) => {
-
-                            const meta = chart.getDatasetMeta(datasetIndex);
-
-                            meta.data.forEach((bar, index) => {
-
-                                const valor = dataset.data[index];
-
-                                ctx.fillStyle = index === 0 ? "#1688f7" : "#ffbf00";
-
-                                ctx.font = "14px Arial";
-
-                                ctx.textAlign = "center";
-
-                                ctx.fillText("R$" + valor, bar.x, bar.y - 10);
-
-                            });
-
-                        });
-
-                        ctx.restore();
-
-                    }
-
-                }
-
-            ]
-
+            }
         });
-
     }
 
 </script>

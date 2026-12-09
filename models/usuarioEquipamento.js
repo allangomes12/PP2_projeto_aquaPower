@@ -1,7 +1,6 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/bd");
 
-
 const UsuarioEquipamento = sequelize.define("UsuarioEquipamento", {
 
     usuario_id:{
@@ -9,12 +8,10 @@ const UsuarioEquipamento = sequelize.define("UsuarioEquipamento", {
         allowNull:false
     },
 
-
     equipamento_id:{
         type:DataTypes.INTEGER,
         allowNull:false
     },
-
 
     visivel:{
         type:DataTypes.BOOLEAN,
@@ -22,6 +19,5 @@ const UsuarioEquipamento = sequelize.define("UsuarioEquipamento", {
     }
 
 });
-
 
 module.exports = UsuarioEquipamento;
